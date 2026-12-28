@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use TanStack Start with the home storefront in `src/routes/index.tsx`; preserve the router and root layout for SSR and navigation.
+- Keep media in Lovable Assets with committed JSON pointers to keep the source repository lightweight.
+- This is a preview storefront with sample products and in-session shopping interactions; do not imply payment or order fulfillment is active.
