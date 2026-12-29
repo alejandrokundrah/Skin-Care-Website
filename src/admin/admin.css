@@ -5,12 +5,12 @@
 .admin .logo i { width: 22px; height: 22px; border: 4px solid var(--ink); border-top-color: transparent; border-radius: 50%; }
 .admin .muted { color: var(--muted); margin-top: 8px; }
 .admin .error { color: #a3243b; }
-.admin .primary, .admin .buttons button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 20px; border-radius: 40px; background: #efeeeb; }
+.admin .primary, .admin .buttons button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 20px; border-radius: 40px; background: #eaf0df; }
 .admin .primary, .admin .buttons button.primary { background: var(--ink); color: #fff; }
 .admin button:disabled { opacity: .4; cursor: default; }
-.admin input:not([type=checkbox]), .admin textarea, .admin select { display: block; width: 100%; padding: 10px 14px; border: 1px solid #e4e3df; border-radius: 20px; background: #fff; font: inherit; }
+.admin input:not([type=checkbox]), .admin textarea, .admin select { display: block; width: 100%; padding: 10px 14px; border: 1px solid #d8e2c8; border-radius: 20px; background: #fff; font: inherit; }
 .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
-.shell aside { display: flex; flex-direction: column; gap: 28px; padding: 28px 18px; border-right: 1px solid #eee; }
+.shell aside { display: flex; flex-direction: column; gap: 28px; padding: 28px 18px; border-right: 1px solid #e3ead6; }
 .shell aside nav, .aside-end { display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
 .shell nav a, .aside-end a, .aside-end button { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 30px; font-size: 14px; line-height: 1.5; text-transform: none; }
 .shell nav a[aria-current] { background: var(--ink); color: #fff; }
@@ -21,19 +21,19 @@
 .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .stat { padding: 22px; border-radius: 28px; } .stat strong { font-size: 32px; font-weight: 600; }
-.stat.lilac { background: #f4f0fa; } .stat.green { background: #f4f9f1; } .stat.blue { background: #f0f5fc; } .stat.grey { background: #f7f7f5; }
-.box { padding: 22px; border: 1px solid #eee; border-radius: 28px; }
+.stat.lilac { background: #e9f0ea; } .stat.green { background: #f1f7df; } .stat.blue { background: #f7f9e9; } .stat.grey { background: #f4f7ec; }
+.box { padding: 22px; border: 1px solid #e3ead6; border-radius: 28px; }
 .admin section { height: auto; }
 .chart { display: flex; align-items: flex-end; gap: 14px; height: 190px; }
 .chart div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.chart i { width: 100%; max-width: 46px; background: #c6adea; border-radius: 12px 12px 4px 4px; }
+.chart i { width: 100%; max-width: 46px; background: var(--brand); border-radius: 12px 12px 4px 4px; }
 .scroll { overflow-x: auto; }
 .admin table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-.admin th, .admin td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f0efec; }
+.admin th, .admin td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eaf0df; }
 .admin th { font-weight: 500; color: var(--muted); }
 .admin td button { padding: 8px; }
-.status { padding: 4px 12px; border-radius: 20px; background: #efeeeb; }
-.status.Pending { background: #fdf1d8; } .status.Shipped { background: #dceefa; } .status.Delivered { background: #def2d2; }
+.status { padding: 4px 12px; border-radius: 20px; background: #eaf0df; }
+.status.Pending { background: #fdf1d8; } .status.Shipped { background: #e0ebe1; } .status.Delivered { background: #dcedb0; }
 .product-cell { display: flex; align-items: center; gap: 12px; } .product-cell img { width: 36px; height: 50px; object-fit: contain; }
 .product-cell small { display: block; color: var(--muted); }
 .editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; }
@@ -46,7 +46,7 @@
 .hint { padding: 14px 18px; border-radius: 20px; background: #fdf1d8; }
 @media (max-width: 800px) {
   .shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .shell aside { gap: 14px; padding: 16px; border-right: 0; border-bottom: 1px solid #eee; }
+  .shell aside { gap: 14px; padding: 16px; border-right: 0; border-bottom: 1px solid #e3ead6; }
   .shell aside nav, .aside-end { flex-direction: row; flex-wrap: wrap; order: 0; justify-content: flex-start; }
   .shell main { padding: 16px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
@@ -54,3 +54,4 @@
   .login { grid-template-columns: minmax(0, 1fr); padding: 24px; justify-items: center; align-content: start; gap: 24px; }
   .login-photo { display: none; }
 }
+.shell nav a[aria-current] svg.lucide { color: var(--brand); }
