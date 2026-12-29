@@ -20,7 +20,7 @@ const benefits = [
   { tone: 'blue', icon: <Waves />, title: 'Born by\nthe Sea', text: 'avéya is natural skincare from a brand born by the sea. Explore the collection and find the products that suit your routine.' },
 ];
 
-const fills = { lilac: '#f4f0fa', green: '#f4f9f1', blue: '#f0f5fc' } as Record<string, string>;
+const fills = { lilac: '#e9f0ea', green: '#f1f7df', blue: '#f7f9e9' } as Record<string, string>;
 
 const footer = [
   ['CUSTOMER SERVICE', ['Contact Us', 'Order Status', 'Shipping', 'Return Policy & Exchanges', 'Price Adjustments', 'Gift Cards', 'FAQ']],
@@ -134,7 +134,7 @@ export default function App() {
         <div className="place" style={{ ...at(774, 33, 485), ...delay(100) }} data-reveal>{actions}</div>
         <div className="hero-photo place" style={at(67, 37, 629, 552)} data-reveal="zoom">
           <div className="hero-image">
-            <Shape w={427} h={552} fill="#eef4e2" points={[[0, 0], [317, 0], [317, 55], [427, 55], [427, 552], [111, 552], [111, 497], [0, 497]]} />
+            <Shape w={427} h={552} fill="#eef5da" points={[[0, 0], [317, 0], [317, 55], [427, 55], [427, 552], [111, 552], [111, 497], [0, 497]]} />
             <img src="/images/tube.webp" alt="avéya skincare tube surrounded by green leaves" />
           </div>
           <figure className="quote-card">
@@ -249,7 +249,7 @@ export default function App() {
           <Shape w={584} h={440} image="/images/cartons.webp" alt="avéya cartons on slate" points={[[0, 0], [428, 0], [428, 44], [584, 44], [584, 440], [156, 440], [156, 396], [0, 396]]} />
         </div>
         <div className="save place" style={{ ...at(674, 60, 585, 440), ...delay(160) }} data-reveal>
-          <Shape w={585} h={440} fill="#f7f7f7" radius={36} points={[[0, 44], [157, 44], [157, 0], [446, 0], [446, 129], [585, 129], [585, 440], [157, 440], [157, 396], [0, 396]]} />
+          <Shape w={585} h={440} fill="#f4f7ec" radius={36} points={[[0, 44], [157, 44], [157, 0], [446, 0], [446, 129], [585, 129], [585, 440], [157, 440], [157, 396], [0, 396]]} />
           <h2>MEET AVÉYA</h2>
           <h3>A BRAND BORN BY THE SEA</h3>
           <p>Botanical cleansing, exfoliating and everyday body care. Browse the collection and build a routine that feels like your own.</p>
@@ -330,7 +330,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
 
       <div className="detail">
         <div className={`stage${p.photo ? ' photo' : ''}`} data-reveal="zoom">
-          <Shape w={584} h={640} fill="#f7f7f5" radius={36} points={[[0, 0], [428, 0], [428, 52], [584, 52], [584, 640], [156, 640], [156, 588], [0, 588]]} />
+          <Shape w={584} h={640} fill="#f4f7ec" radius={36} points={[[0, 0], [428, 0], [428, 52], [584, 52], [584, 640], [156, 640], [156, 588], [0, 588]]} />
           <img key={views[view]} src={views[view]!} alt={p.photo ? `${p.brand} ${p.name}` : `${p.category} bottle`} />
           {views.length > 1 && (
             <div className="thumbs">
