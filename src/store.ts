@@ -22,7 +22,7 @@ type Data = typeof defaults;
 
 const cache: Partial<Data> = {};
 const listeners = new Set<() => void>();
-const key = (name: keyof Data) => `glamorify-demo:${name}`;
+const key = (name: keyof Data) => `aveya-demo:${name}`;
 
 function read<K extends keyof Data>(name: K): Data[K] {
   if (!(name in cache)) {
