@@ -23,6 +23,24 @@ const footer = [
   ['ABOUT US', ['All Brands', 'Careers', 'Get Email Updates', 'Blog', 'Threads', 'Podcast']],
 ] as const;
 
+const productId = () => Number(/^#\/product\/(\d+)$/.exec(window.location.hash)?.[1] ?? 0);
+
+function ProductCard({ product: p, saved, onSave, onAdd }: { product: Product; saved: boolean; onSave: () => void; onAdd: () => void }) {
+  return (
+    <article className="card">
+      <div className="card-photo">
+        <button className="heart" aria-pressed={saved} aria-label={`Favourite product ${p.id}`} onClick={onSave}><Heart /></button>
+        <span className="tag">Featured</span>
+        <a className="open" href={`#/product/${p.id}`} aria-label={`View product ${p.id}`}><img src={p.image} alt={`${p.category} bottle`} /></a>
+      </div>
+      <p className="brand">{p.brand}</p>
+      <h3><a href={`#/product/${p.id}`}>{p.name}</a></h3>
+      <p className="rating"><Stars />({p.reviews} review)</p>
+      <div className="buy"><strong>${p.price}</strong><button onClick={onAdd}>Add to Cart</button></div>
+    </article>
+  );
+}
+
 function Drops() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
@@ -36,7 +54,7 @@ const Label = ({ n, children, y }: { n: string; children: ReactNode; y: number }
   <p className="label place" style={at(67, y)}><i>{n}</i>{children}</p>
 );
 
-type Panel = { kind: 'cart' | 'favourites' } | { kind: 'product'; product: Product } | { kind: 'info'; title: string } | null;
+type Panel = { kind: 'cart' | 'favourites' } | { kind: 'info'; title: string } | null;
 
 export default function App() {
   const [cart, setCart] = useState<Record<number, number>>({});
@@ -48,6 +66,22 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [review, setReview] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [openId, setOpenId] = useState(productId);
+  const product = products.find((p) => p.id === openId);
+  const wasProduct = useRef(false);
+
+  useEffect(() => {
+    const sync = () => setOpenId(productId());
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
+  // A new page starts at the top; section links need a scroll once the home page is back.
+  useEffect(() => {
+    if (product) window.scrollTo?.({ top: 0, behavior: 'instant' });
+    else if (wasProduct.current) document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.({ behavior: 'instant' });
+    wasProduct.current = !!product;
+  }, [product]);
 
   useEffect(() => {
     const d = dialog.current;
@@ -70,18 +104,26 @@ export default function App() {
   const current = reviews[review]!;
   const listed = panel?.kind === 'cart' ? products.filter((p) => cart[p.id]) : products.filter((p) => favourites.includes(p.id));
 
+  const actions = (
+    <div className="actions">
+      <button onClick={() => setPanel({ kind: 'cart' })} aria-label={`Cart (${count})`}><ShoppingBag />CART<b>{count}</b></button>
+      <button onClick={() => setPanel({ kind: 'favourites' })} aria-label={`Favourite (${favourites.length})`}><Heart />FAVOURITE</button>
+      <button onClick={() => info('Notifications')}><Bell />NOTIFICATION</button>
+      <button onClick={() => info('Profile')}><UserRound />PROFILE</button>
+    </div>
+  );
+
   return (
     <div className="page">
+      {product ? (
+        <ProductPage key={product.id} product={product} actions={actions} saved={favourites} onSave={toggle} onAdd={add} />
+      ) : (
+      <>
       <section className="hero" id="home">
         <nav className="place" style={at(67, 26)} aria-label="Main">
           {nav.map(([label, id], i) => <a key={id} href={`#${id}`}><i>0{i + 1}</i>{label}</a>)}
         </nav>
-        <div className="actions place" style={at(774, 33, 485)}>
-          <button onClick={() => setPanel({ kind: 'cart' })} aria-label={`Cart (${count})`}><ShoppingBag />CART<b>{count}</b></button>
-          <button onClick={() => setPanel({ kind: 'favourites' })} aria-label={`Favourite (${favourites.length})`}><Heart />FAVOURITE</button>
-          <button onClick={() => info('Notifications')}><Bell />NOTIFICATION</button>
-          <button onClick={() => info('Profile')}><UserRound />PROFILE</button>
-        </div>
+        <div className="place" style={at(774, 33, 485)}>{actions}</div>
         <div className="hero-photo place" style={at(67, 37, 629, 552)}>
           <Shape className="hero-image" w={427} h={552} image="/images/hero.webp" alt="Woman with glowing skin" points={[[0, 0], [317, 0], [317, 55], [427, 55], [427, 552], [111, 552], [111, 497], [0, 497]]} />
           <figure className="quote-card">
@@ -152,17 +194,7 @@ export default function App() {
         </div>
         <div className="grid">
           {visible.map((p) => (
-            <article className="card" key={p.id}>
-              <div className="card-photo">
-                <button className="heart" aria-pressed={favourites.includes(p.id)} aria-label={`Favourite product ${p.id}`} onClick={() => toggle(p.id)}><Heart /></button>
-                <span className="tag">Featured</span>
-                <button className="open" aria-label={`View product ${p.id}`} onClick={() => setPanel({ kind: 'product', product: p })}><img src={p.image} alt={`${p.category} bottle`} /></button>
-              </div>
-              <p className="brand">{p.brand}</p>
-              <h3>{p.name}</h3>
-              <p className="rating"><Stars />({p.reviews} review)</p>
-              <div className="buy"><strong>${p.price}</strong><button onClick={() => add(p.id)}>Add to Cart</button></div>
-            </article>
+            <ProductCard key={p.id} product={p} saved={favourites.includes(p.id)} onSave={() => toggle(p.id)} onAdd={() => add(p.id)} />
           ))}
         </div>
         {!visible.length && <p className="empty">No products match those filters.</p>}
@@ -212,6 +244,9 @@ export default function App() {
         </div>
       </section>
 
+      </>
+      )}
+
       <footer>
         {footer.map(([title, links], i) => (
           <div className="links place" style={at(67 + i * 309, 58)} key={title}>
@@ -240,10 +275,6 @@ export default function App() {
       <dialog ref={dialog} className={panel?.kind === 'cart' || panel?.kind === 'favourites' ? 'drawer' : ''} onClose={() => setPanel(null)}>
         <button className="close" aria-label="Close" onClick={() => setPanel(null)}><X /></button>
         {panel?.kind === 'info' && <><h2>{panel.title}</h2><p>This is a preview store. This section isn’t available yet.</p></>}
-        {panel?.kind === 'product' && (
-          <><h2>{panel.product.name}</h2><img src={panel.product.image} alt="" /><p>{panel.product.brand} · {panel.product.category} · ${panel.product.price}</p>
-            <button className="solid" onClick={() => { add(panel.product.id); setPanel(null); }}>Add to Cart</button></>
-        )}
         {(panel?.kind === 'cart' || panel?.kind === 'favourites') && (
           <>
             <h2>{panel.kind === 'cart' ? 'Your cart' : 'Your favourites'}</h2>
@@ -263,5 +294,55 @@ export default function App() {
         )}
       </dialog>
     </div>
+  );
+}
+
+type PageProps = { product: Product; actions: ReactNode; saved: number[]; onSave: (id: number) => void; onAdd: (id: number, n?: number) => void };
+
+function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
+  const [quantity, setQuantity] = useState(1);
+  const isSaved = saved.includes(p.id);
+  const related = products.filter((o) => o.id !== p.id).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
+
+  return (
+    <main className="product-page">
+      <header className="topbar">
+        <nav aria-label="Main">{nav.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+        {actions}
+      </header>
+
+      <div className="detail">
+        <div className="stage">
+          <Shape w={584} h={640} fill="#f7f7f5" radius={36} points={[[0, 0], [428, 0], [428, 52], [584, 52], [584, 640], [156, 640], [156, 588], [0, 588]]} />
+          <img src={p.image} alt={`${p.category} bottle`} />
+        </div>
+
+        <div className="info">
+          <p className="crumbs"><a href="#collection">Collection</a> / {p.category}</p>
+          <p className="brand">{p.brand}</p>
+          <h1>{p.name}</h1>
+          <p className="rating"><Stars />({p.reviews} review)</p>
+          <p className="price">${p.price}</p>
+          <p className="intro">A short description of this product goes here: what it does, who it suits and how it feels on the skin.</p>
+          <div className="purchase">
+            <div className="stepper">
+              <button aria-label="Decrease quantity" disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)}>−</button>
+              <output aria-label="Quantity">{quantity}</output>
+              <button aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)}>+</button>
+            </div>
+            <button className="add" onClick={() => onAdd(p.id, quantity)}>Add to Cart <Arrow tone="green" /></button>
+            <button className="save-heart" aria-pressed={isSaved} aria-label="Save to favourites" onClick={() => onSave(p.id)}><Heart /></button>
+          </div>
+          {[['Description', 'Add the full product description here.'], ['How to use', 'Add application steps and how often to use it.'], ['Ingredients', 'Add the full ingredient list from the packaging.'], ['Shipping', 'Free shipping on $500. Add delivery times and returns here.']].map(([title, text], i) => (
+            <details key={title} open={i === 0}><summary>{title}<ChevronDown /></summary><p>{text}</p></details>
+          ))}
+        </div>
+      </div>
+
+      <section className="related">
+        <h2 className="title">You may also like</h2>
+        <div className="grid">{related.map((o) => <ProductCard key={o.id} product={o} saved={saved.includes(o.id)} onSave={() => onSave(o.id)} onAdd={() => onAdd(o.id)} />)}</div>
+      </section>
+    </main>
   );
 }
