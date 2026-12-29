@@ -2,8 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from './App';
+import Root from './Root';
+import { csvCell } from './admin/Admin';
+import { resetDemo } from './store';
 
-afterEach(() => { cleanup(); window.location.hash = ''; });
+afterEach(() => { cleanup(); window.location.hash = ''; resetDemo(); try { sessionStorage.clear(); } catch { /* unavailable */ } });
 
 describe('storefront', () => {
   it('adds to the cart and updates the count', () => {
@@ -27,5 +30,27 @@ describe('storefront', () => {
     fireEvent.click(screen.getAllByLabelText('Increase quantity')[0]!);
     fireEvent.click(document.querySelector('.add')!);
     expect(screen.getByLabelText('Cart (2)')).toBeTruthy();
+  });
+});
+
+describe('admin demo', () => {
+  const signIn = (password: string) => {
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'admin@glamorify.example' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } });
+    fireEvent.click(screen.getByRole('button', { name: /Sign in/ }));
+  };
+
+  it('needs the demo password before showing the dashboard', () => {
+    window.location.hash = '#/admin';
+    render(<Root />);
+    signIn('wrong');
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('Recent orders')).toBeNull();
+    signIn('demo1234');
+    expect(screen.getByText('Recent orders')).toBeTruthy();
+  });
+
+  it('neutralises spreadsheet formulas in the export', () => {
+    expect(csvCell('=1+1@x.com')).toBe('"\'=1+1@x.com"');
   });
 });

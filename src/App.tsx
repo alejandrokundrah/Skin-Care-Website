@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BriefcaseMedical, ChevronDown, ChevronLeft, ChevronRight, Facebook, Heart, Instagram, Leaf, Linkedin, Search, ShoppingBag, Bell, UserRound, X } from 'lucide-react';
-import { products, reviews, type Product } from './data';
+import type { Product } from './data';
+import { addSubscriber, useStored } from './store';
 import { Shape } from './Shape';
 import { useReveal } from './useReveal';
 
@@ -60,6 +61,9 @@ const Label = ({ n, children, y }: { n: string; children: ReactNode; y: number }
 type Panel = { kind: 'cart' | 'favourites' } | { kind: 'info'; title: string } | null;
 
 export default function App() {
+  const [products] = useStored('products');
+  const [allReviews] = useStored('reviews');
+  const reviews = allReviews.filter((r) => r.published);
   const [cart, setCart] = useState<Record<number, number>>({});
   const [favourites, setFavourites] = useState<number[]>([]);
   const [panel, setPanel] = useState<Panel>(null);
@@ -94,7 +98,7 @@ export default function App() {
     if (!panel && d.open) d.close();
   }, [panel]);
 
-  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  const count = products.reduce((sum, p) => sum + (cart[p.id] ?? 0), 0);
   const total = products.reduce((sum, p) => sum + p.price * (cart[p.id] ?? 0), 0);
   const add = (id: number, n = 1) => setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + n) }));
   const toggle = (id: number) => setFavourites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
@@ -105,7 +109,7 @@ export default function App() {
     (tab === 'Featured' || (tab === 'Best Seller' ? p.bestSeller : p.newArrival)) &&
     (!category || p.category === category) && (!brand || p.brand === brand) &&
     `${p.brand} ${p.name} ${p.category}`.toLowerCase().includes(query.trim().toLowerCase()));
-  const current = reviews[review]!;
+  const current = reviews[review % reviews.length];
   const listed = panel?.kind === 'cart' ? products.filter((p) => cart[p.id]) : products.filter((p) => favourites.includes(p.id));
 
   const actions = (
@@ -224,17 +228,15 @@ export default function App() {
         <h2 className="title place" style={at(268, 35)} data-reveal>Let’s see what<br />people are sating</h2>
         <blockquote className="place" style={at(269, 258, 420)} data-reveal>
           <div className="quote-body" key={review}>
-            <Stars />
-            <h3>{current.title}</h3>
-            <p>{current.body}</p>
+            {current ? <><Stars /><h3>{current.title}</h3><p>{current.body}</p></> : <p>No reviews yet.</p>}
           </div>
         </blockquote>
-        <button className="next place" style={{ ...at(560, 501, 114, 55), ...delay(180) }} onClick={() => setReview((review + 1) % reviews.length)} data-reveal>Next <Arrow /></button>
-        <button className="prev place" style={{ ...at(466, 556, 135, 55), ...delay(240) }} onClick={() => setReview((review + reviews.length - 1) % reviews.length)} data-reveal><span className="arrow outline"><ChevronLeft /></span> Previous</button>
+        <button className="next place" style={{ ...at(560, 501, 114, 55), ...delay(180) }} onClick={() => setReview((review + 1) % (reviews.length || 1))} data-reveal>Next <Arrow /></button>
+        <button className="prev place" style={{ ...at(466, 556, 135, 55), ...delay(240) }} onClick={() => setReview((review + (reviews.length || 1) - 1) % (reviews.length || 1))} data-reveal><span className="arrow outline"><ChevronLeft /></span> Previous</button>
         <div className="review-photo place" style={at(775, 58, 484, 553)} data-reveal="zoom">
           <Shape w={484} h={553} image="/images/review.webp" alt="Sunlit portrait" points={[[0, 0], [356, 0], [356, 62], [484, 62], [484, 553], [127, 553], [127, 491], [0, 491]]} />
         </div>
-        <span className="name place" style={{ ...at(738, 567, 139, 44), ...delay(220) }} data-reveal>{current.name}</span>
+        <span className="name place" style={{ ...at(738, 567, 139, 44), ...delay(220) }} data-reveal>{current?.name}</span>
       </section>
 
       <section className="closing">
@@ -267,8 +269,8 @@ export default function App() {
         <div className="signup place" style={{ ...at(876, 58, 383), ...delay(140) }} data-reveal>
           <p className="wordmark"><i />GLAMORIFY</p>
           <p>Subscribe to our newsletter</p>
-          <form onSubmit={(e) => { e.preventDefault(); info('Newsletter'); }}>
-            <input type="email" required aria-label="Email" placeholder="Enter mail" />
+          <form onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; addSubscriber(String(new FormData(form).get('email'))); form.reset(); info('Newsletter'); }}>
+            <input name="email" type="email" required aria-label="Email" placeholder="Enter mail" />
             <button aria-label="Subscribe"><ChevronRight /></button>
           </form>
           <div className="icons">
@@ -280,7 +282,7 @@ export default function App() {
 
       <dialog ref={dialog} className={panel?.kind === 'cart' || panel?.kind === 'favourites' ? 'drawer' : ''} onClose={() => setPanel(null)}>
         <button className="close" aria-label="Close" onClick={() => setPanel(null)}><X /></button>
-        {panel?.kind === 'info' && <><h2>{panel.title}</h2><p>This is a preview store. This section isn’t available yet.</p></>}
+        {panel?.kind === 'info' && <><h2>{panel.title}</h2><p>{panel.title === 'Newsletter' ? 'Demo: your email was saved in this browser only. No emails are sent.' : 'This is a preview store. This section isn’t available yet.'}</p></>}
         {(panel?.kind === 'cart' || panel?.kind === 'favourites') && (
           <>
             <h2>{panel.kind === 'cart' ? 'Your cart' : 'Your favourites'}</h2>
@@ -307,6 +309,7 @@ type PageProps = { product: Product; actions: ReactNode; saved: number[]; onSave
 
 function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
   const [quantity, setQuantity] = useState(1);
+  const [products] = useStored('products');
   const [view, setView] = useState(0);
   const isSaved = saved.includes(p.id);
   const views = [p.image, ...(p.gallery ?? [])];
