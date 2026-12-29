@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { LayoutDashboard, Package, ShoppingBag, Star, Mail, LogOut, Plus, Pencil, Trash2, Download, ExternalLink, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, Star, Mail, LogOut, Check, Plus, Pencil, Trash2, Download, ExternalLink, ChevronRight } from 'lucide-react';
 import type { Product } from '../data';
 import { resetDemo, useStored, type OrderStatus, type Review } from '../store';
 import { Shape } from '../Shape';
@@ -22,15 +22,30 @@ export default function Admin({ path }: { path: string }) {
 
   useEffect(() => { document.title = 'avéya admin (demo)'; }, []);
 
+  // The welcome screen plays over the dashboard, only right after signing in.
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    if (!welcome) return;
+    const timer = setTimeout(() => setWelcome(false), 2600); // long enough for the dashboard entrance to finish
+    return () => clearTimeout(timer);
+  }, [welcome]);
+
   const sign = (on: boolean) => {
     try { if (on) sessionStorage.setItem(SESSION, '1'); else sessionStorage.removeItem(SESSION); } catch { /* storage blocked */ }
     setSignedIn(on);
   };
 
-  if (!signedIn) return <Login onSuccess={() => sign(true)} />;
+  if (!signedIn) return <Login onSuccess={() => { sign(true); setWelcome(true); }} />;
 
   return (
-    <div className="admin shell">
+    <div className={`admin shell${welcome ? ' entering' : ''}`}>
+      {welcome && (
+        <div className="welcome" role="status">
+          <img src="/images/logo.png" alt="" />
+          <span className="welcome-tick"><Check /></span>
+          <p>Welcome back</p>
+        </div>
+      )}
       <aside>
         <p className="logo"><img src="/images/logo.png" alt="avéya skincare" /></p>
         <nav aria-label="Admin">
@@ -38,7 +53,7 @@ export default function Admin({ path }: { path: string }) {
         </nav>
         <div className="aside-end">
           <a href="#home"><ExternalLink />View store</a>
-          <button onClick={() => sign(false)}><LogOut />Sign out</button>
+          <button onClick={() => { setWelcome(false); sign(false); }}><LogOut />Sign out</button>
         </div>
       </aside>
       <main>
@@ -58,10 +73,11 @@ function Login({ onSuccess }: { onSuccess: () => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (email.trim().toLowerCase() === DEMO.email && password === DEMO.password) onSuccess();
-    else setError('Wrong email or password. Use the demo login shown below.');
+    else { setError('Wrong email or password. Use the demo login shown below.'); setAttempt(attempt + 1); }
   };
   return (
     <div className="admin login">
@@ -73,7 +89,7 @@ function Login({ onSuccess }: { onSuccess: () => void }) {
         <h1>Welcome back</h1>
         <label>Email<input type="email" required autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Password<input type="password" required autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <p className="error shake" role="alert" key={attempt}>{error}</p>}
         <button className="primary">Sign in <ChevronRight /></button>
         <p className="hint"><strong>Demo only, not secure.</strong> Don’t type a real password.<br />{DEMO.email} / {DEMO.password}</p>
         <a href="#home">Back to the store</a>
