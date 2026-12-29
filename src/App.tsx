@@ -28,10 +28,10 @@ const productId = () => Number(/^#\/product\/(\d+)$/.exec(window.location.hash)?
 function ProductCard({ product: p, saved, onSave, onAdd }: { product: Product; saved: boolean; onSave: () => void; onAdd: () => void }) {
   return (
     <article className="card">
-      <div className="card-photo">
+      <div className={`card-photo${p.photo ? ' photo' : ''}`}>
         <button className="heart" aria-pressed={saved} aria-label={`Favourite product ${p.id}`} onClick={onSave}><Heart /></button>
         <span className="tag">Featured</span>
-        <a className="open" href={`#/product/${p.id}`} aria-label={`View product ${p.id}`}><img src={p.image} alt={`${p.category} bottle`} /></a>
+        <a className="open" href={`#/product/${p.id}`} aria-label={`View product ${p.id}`}><img src={p.image} alt={p.photo ? `${p.brand} ${p.name} carton` : `${p.category} bottle`} /></a>
       </div>
       <p className="brand">{p.brand}</p>
       <h3><a href={`#/product/${p.id}`}>{p.name}</a></h3>
@@ -301,7 +301,9 @@ type PageProps = { product: Product; actions: ReactNode; saved: number[]; onSave
 
 function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
   const [quantity, setQuantity] = useState(1);
+  const [view, setView] = useState(0);
   const isSaved = saved.includes(p.id);
+  const views = [p.image, ...(p.gallery ?? [])];
   const related = products.filter((o) => o.id !== p.id).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
 
   return (
@@ -312,9 +314,18 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
       </header>
 
       <div className="detail">
-        <div className="stage">
+        <div className={`stage${p.photo ? ' photo' : ''}`}>
           <Shape w={584} h={640} fill="#f7f7f5" radius={36} points={[[0, 0], [428, 0], [428, 52], [584, 52], [584, 640], [156, 640], [156, 588], [0, 588]]} />
-          <img src={p.image} alt={`${p.category} bottle`} />
+          <img src={views[view]!} alt={p.photo ? `${p.brand} ${p.name} carton` : `${p.category} bottle`} />
+          {views.length > 1 && (
+            <div className="thumbs">
+              {views.map((src, i) => (
+                <button key={src} aria-label={`View image ${i + 1} of ${views.length}`} aria-pressed={view === i} onClick={() => setView(i)}>
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="info">
@@ -323,7 +334,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
           <h1>{p.name}</h1>
           <p className="rating"><Stars />({p.reviews} review)</p>
           <p className="price">${p.price}</p>
-          <p className="intro">A short description of this product goes here: what it does, who it suits and how it feels on the skin.</p>
+          <p className="intro">{p.intro ?? 'A short description of this product goes here: what it does, who it suits and how it feels on the skin.'}</p>
           <div className="purchase">
             <div className="stepper">
               <button aria-label="Decrease quantity" disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)}>−</button>
@@ -333,7 +344,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
             <button className="add" onClick={() => onAdd(p.id, quantity)}>Add to Cart <Arrow tone="green" /></button>
             <button className="save-heart" aria-pressed={isSaved} aria-label="Save to favourites" onClick={() => onSave(p.id)}><Heart /></button>
           </div>
-          {[['Description', 'Add the full product description here.'], ['How to use', 'Add application steps and how often to use it.'], ['Ingredients', 'Add the full ingredient list from the packaging.'], ['Shipping', 'Free shipping on $500. Add delivery times and returns here.']].map(([title, text], i) => (
+          {[['Description', p.intro ?? 'Add the full product description here.'], ['How to use', 'Add application steps and how often to use it.'], ['Ingredients', 'Add the full ingredient list from the packaging.'], ['Shipping', 'Free shipping on $500. Add delivery times and returns here.']].map(([title, text], i) => (
             <details key={title} open={i === 0}><summary>{title}<ChevronDown /></summary><p>{text}</p></details>
           ))}
         </div>
