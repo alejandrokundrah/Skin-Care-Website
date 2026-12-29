@@ -13,7 +13,7 @@ export default function Root() {
   const admin = path === '#/admin' || path.startsWith('#/admin/');
   useEffect(() => {
     if (admin) return;
-    document.title = 'Glamorify — Timeless beauty & luxury skincare';
+    document.title = 'avéya — Natural skincare';
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.({ behavior: 'instant' });
   }, [admin]);
   return admin ? <Admin path={path} /> : <App />;

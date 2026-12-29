@@ -18,7 +18,7 @@ describe('storefront', () => {
   it('filters by category and search', () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Serums' } });
-    expect(screen.getAllByText('Add to Cart')).toHaveLength(2);
+    expect(screen.getAllByText('Add to Cart')).toHaveLength(1);
     fireEvent.change(screen.getByLabelText('Search products'), { target: { value: 'nothing here' } });
     expect(screen.queryByText('Add to Cart')).toBeNull();
   });
@@ -35,7 +35,7 @@ describe('storefront', () => {
 
 describe('admin demo', () => {
   const signIn = (password: string) => {
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'admin@glamorify.example' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'admin@aveya.example' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } });
     fireEvent.click(screen.getByRole('button', { name: /Sign in/ }));
   };

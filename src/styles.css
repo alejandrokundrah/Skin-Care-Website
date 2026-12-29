@@ -53,7 +53,7 @@ h1 { font-size: 7.25rem; line-height: 7.73rem; letter-spacing: -.022em; white-sp
 .about-copy p { margin-bottom: 1.6rem; }
 .know-more { justify-content: flex-start; margin-top: 3.4rem; color: var(--ink); }
 
-.tabs { display: flex; justify-content: space-between; }
+.tabs { display: flex; justify-content: flex-end; gap: 1.4rem; }
 .tabs button { width: 15.2rem; height: 3.6rem; border-radius: 3rem; background: #f8f8f8; color: #888; }
 .tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .field { display: flex; align-items: center; justify-content: space-between; height: 4.4rem; border: 1px solid #e9e9e9; border-radius: 3rem; padding-right: .4rem; }
@@ -192,6 +192,13 @@ dialog.drawer[open] { animation: drawer-in .38s var(--ease); }
 @keyframes quote-in { from { opacity: 0; transform: translateY(.8rem); } }
 @keyframes photo-in { from { opacity: 0; transform: scale(.97); } }
 
+.hero-image img { position: absolute; inset: 6% 4%; width: 92%; height: 88%; object-fit: contain; }
+.quote-card img { width: 13rem; }
+.offer h2, .lilac.offer h2 { font-size: 2.6rem; }
+.wordmark img { width: 14rem; }
+.brand-logo img { width: 10rem; }
+.admin .logo img { width: 130px; }
+
 @media (max-width: 800px) {
   html { font-size: 10px; }
   .page { padding: 0 2rem; }
@@ -255,3 +262,5 @@ dialog.drawer[open] { animation: drawer-in .38s var(--ease); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+@media (max-width: 800px) { .brand-logo { align-self: center; } .lilac.offer h2, .offer h2 { font-size: 2.2rem; } }

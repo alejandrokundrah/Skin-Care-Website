@@ -6,8 +6,8 @@ import { Shape } from '../Shape';
 import './admin.css';
 
 // NOT SECURITY: these ship inside the public JavaScript. Replace with server-side login before real use.
-const DEMO = { email: 'admin@glamorify.example', password: 'demo1234' };
-const SESSION = 'glamorify-demo:signed-in';
+const DEMO = { email: 'admin@aveya.example', password: 'demo1234' };
+const SESSION = 'aveya-demo:signed-in';
 
 const views = [
   ['dashboard', 'Dashboard', LayoutDashboard], ['products', 'Products', Package], ['orders', 'Orders', ShoppingBag],
@@ -20,7 +20,7 @@ export default function Admin({ path }: { path: string }) {
   const [signedIn, setSignedIn] = useState(signedInAlready);
   const view = views.find(([id]) => path === `#/admin/${id}`)?.[0] ?? 'dashboard';
 
-  useEffect(() => { document.title = 'Glamorify admin (demo)'; }, []);
+  useEffect(() => { document.title = 'avéya admin (demo)'; }, []);
 
   const sign = (on: boolean) => {
     try { if (on) sessionStorage.setItem(SESSION, '1'); else sessionStorage.removeItem(SESSION); } catch { /* storage blocked */ }
@@ -32,7 +32,7 @@ export default function Admin({ path }: { path: string }) {
   return (
     <div className="admin shell">
       <aside>
-        <p className="logo"><i />GLAMORIFY</p>
+        <p className="logo"><img src="/images/logo.png" alt="avéya skincare" /></p>
         <nav aria-label="Admin">
           {views.map(([id, label, Icon]) => <a key={id} href={`#/admin/${id}`} aria-current={view === id ? 'page' : undefined}><Icon />{label}</a>)}
         </nav>
@@ -66,10 +66,10 @@ function Login({ onSuccess }: { onSuccess: () => void }) {
   return (
     <div className="admin login">
       <div className="login-photo">
-        <Shape w={584} h={640} image="/images/about.webp" alt="Radiant skin in warm light" points={[[0, 0], [428, 0], [428, 52], [584, 52], [584, 640], [156, 640], [156, 588], [0, 588]]} />
+        <Shape w={584} h={640} image="/images/cleanser.webp" alt="avéya Botanical Cleanser on slate" points={[[0, 0], [428, 0], [428, 52], [584, 52], [584, 640], [156, 640], [156, 588], [0, 588]]} />
       </div>
       <form onSubmit={submit}>
-        <p className="logo"><i />GLAMORIFY</p>
+        <p className="logo"><img src="/images/logo.png" alt="avéya skincare" /></p>
         <h1>Welcome back</h1>
         <label>Email<input type="email" required autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Password<input type="password" required autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
@@ -139,7 +139,7 @@ function Products() {
   const [products, setProducts] = useStored('products');
   const [draft, setDraft] = useState<Product | null>(null);
   const [error, setError] = useState('');
-  const blank = (): Product => ({ id: Math.max(0, ...products.map((p) => p.id)) + 1, brand: '', name: '', category: '', price: 0, reviews: 0, bestSeller: false, newArrival: true, image: '/images/product-1.webp' });
+  const blank = (): Product => ({ id: Math.max(0, ...products.map((p) => p.id)) + 1, brand: '', name: '', category: '', price: 0, reviews: 0, bestSeller: false, newArrival: true, image: '/images/cleanser.webp' });
   const change = (patch: Partial<Product>) => setDraft((d) => d && { ...d, ...patch });
 
   const upload = (file?: File) => {

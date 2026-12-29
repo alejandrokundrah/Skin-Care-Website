@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { BriefcaseMedical, ChevronDown, ChevronLeft, ChevronRight, Facebook, Heart, Instagram, Leaf, Linkedin, Search, ShoppingBag, Bell, UserRound, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Facebook, Heart, Instagram, Leaf, Linkedin, Search, ShoppingBag, Bell, UserRound, Waves, X } from 'lucide-react';
 import type { Product } from './data';
 import { addSubscriber, useStored } from './store';
 import { Shape } from './Shape';
@@ -15,9 +15,9 @@ const nav = [['Home', 'home'], ['About', 'about'], ['Collection', 'collection'],
 const tabs = ['Featured', 'Best Seller', 'New Arrival'] as const;
 
 const benefits = [
-  { tone: 'lilac', icon: <BriefcaseMedical />, title: 'Dermatologist-\nApproved Formulas', text: 'All our products are carefully formulated and dermatologically tested to ensure they are safe for all skin types. Whether you have sensitive, dry, oily, or combination skin, our solutions provide effective results without irritation.' },
-  { tone: 'green', icon: <Drops />, title: 'Premium Quality\nIngredients', text: 'We believe in only the best for your skin. Glamorify products are crafted using high-quality, natural ingredients sourced from trusted suppliers. No harsh chemicals, only luxurious, skin-loving components that nourish and protect.' },
-  { tone: 'blue', icon: <Leaf />, title: 'Sustainable & Eco-\nFriendly', text: 'We care about the environment as much as we care about your skin. Our packaging is 100% recyclable, and we strive to reduce our carbon footprint in every stage of production. Glamorify supports ethical practices, ensuring that all products are cruelty-free.' },
+  { tone: 'lilac', icon: <Leaf />, title: 'Botanical\nExtracts', text: 'Our Botanical Cleanser is made with green tea and botanical extracts, and our Skin Scrub Serum is an exfoliating botanical suspension.' },
+  { tone: 'green', icon: <Drops />, title: 'Gentle Daily\nCare', text: 'A gentle foaming daily wash, a scrub serum, a deodorant and a body mist: simple steps that fit into your everyday routine.' },
+  { tone: 'blue', icon: <Waves />, title: 'Born by\nthe Sea', text: 'avéya is natural skincare from a brand born by the sea. Explore the collection and find the products that suit your routine.' },
 ];
 
 const fills = { lilac: '#f4f0fa', green: '#f4f9f1', blue: '#f0f5fc' } as Record<string, string>;
@@ -35,11 +35,11 @@ function ProductCard({ product: p, saved, onSave, onAdd, index = 0 }: { product:
       <div className={`card-photo${p.photo ? ' photo' : ''}`}>
         <button className="heart" aria-pressed={saved} aria-label={`Favourite product ${p.id}`} onClick={onSave}><Heart /></button>
         <span className="tag">Featured</span>
-        <a className="open" href={`#/product/${p.id}`} aria-label={`View product ${p.id}`}><img src={p.image} alt={p.photo ? `${p.brand} ${p.name} carton` : `${p.category} bottle`} /></a>
+        <a className="open" href={`#/product/${p.id}`} aria-label={`View product ${p.id}`}><img src={p.image} alt={p.photo ? `${p.brand} ${p.name}` : `${p.category} bottle`} /></a>
       </div>
       <p className="brand">{p.brand}</p>
       <h3><a href={`#/product/${p.id}`}>{p.name}</a></h3>
-      <p className="rating"><Stars />({p.reviews} review)</p>
+      {p.reviews > 0 && <p className="rating"><Stars />({p.reviews} review)</p>}
       <div className="buy"><strong>${p.price}</strong><button onClick={onAdd}>Add to Cart</button></div>
     </article>
   );
@@ -133,11 +133,14 @@ export default function App() {
         </nav>
         <div className="place" style={{ ...at(774, 33, 485), ...delay(100) }} data-reveal>{actions}</div>
         <div className="hero-photo place" style={at(67, 37, 629, 552)} data-reveal="zoom">
-          <Shape className="hero-image" w={427} h={552} image="/images/hero.webp" alt="Woman with glowing skin" points={[[0, 0], [317, 0], [317, 55], [427, 55], [427, 552], [111, 552], [111, 497], [0, 497]]} />
+          <div className="hero-image">
+            <Shape w={427} h={552} fill="#eef4e2" points={[[0, 0], [317, 0], [317, 55], [427, 55], [427, 552], [111, 552], [111, 497], [0, 497]]} />
+            <img src="/images/tube.webp" alt="avéya skincare tube surrounded by green leaves" />
+          </div>
           <figure className="quote-card">
             <Shape w={261} h={155} fill="#fff" radius={20} points={[[0, 0], [172, 0], [172, 39], [261, 39], [261, 155], [0, 155]]} />
-            <Stars />
-            <figcaption>" Glamorify delivers elegance<br />and quality through a seamless<br />shopping experience, perfect<br />for luxury lovers."</figcaption>
+            <img src="/images/logo.png" alt="avéya skincare" />
+            <figcaption>Natural skincare.<br />A brand born by the sea.</figcaption>
           </figure>
         </div>
         <div className="socials place" style={{ ...at(1059, 102, 200), ...delay(280) }} data-reveal>
@@ -149,15 +152,15 @@ export default function App() {
 
       <section className="offers" aria-label="Special offers">
         {[
-          { x: 67, tone: 'green', image: 'offer-products', title: <>20% <small>off</small></>, note: 'all items today only!' },
-          { x: 573, tone: 'lilac', image: 'offer-face', title: 'Exclusive Offer', note: 'Free Shipping on $500' },
+          { x: 67, tone: 'green', image: 'scrub-serum', title: 'Scrub Serum', note: '30 ml botanical exfoliant', id: 2 },
+          { x: 573, tone: 'lilac', image: 'deodorant-trio', title: 'Deodorant', note: 'Natural, 34 ml', id: 3 },
         ].map((o, i) => (
           <article className={`offer place ${o.tone}`} style={{ ...at(o.x, 41, 484, 239), ...delay(i * 120) }} key={o.tone} data-reveal>
             <Shape w={484} h={239} fill={fills[o.tone]} radius={36} points={[[225, 0], [484, 0], [484, 239], [0, 239], [0, 121], [225, 121]]} />
             <img src={`/images/${o.image}.webp`} alt="" />
             <h2>{o.title}</h2>
             <p>{o.note}</p>
-            <button onClick={shop}>Visit The Shop <Arrow tone={o.tone} /></button>
+            <button onClick={() => { if (products.some((p) => p.id === o.id)) window.location.hash = `/product/${o.id}`; else shop(); }}>View Product <Arrow tone={o.tone} /></button>
           </article>
         ))}
         <button className="view-all place" style={{ ...at(1079, 162, 180, 118), ...delay(240) }} onClick={shop} data-reveal>View All <ChevronRight /></button>
@@ -165,14 +168,14 @@ export default function App() {
 
       <section className="about" id="about">
         <Label n="02" y={65}>ABOUT</Label>
-        <h2 className="title place" style={at(268, 57)} data-reveal>Elevating Luxury,<br />Redefining Elegance</h2>
+        <h2 className="title place" style={at(268, 57)} data-reveal>Natural Skincare,<br />Born by the Sea</h2>
         <div className="place" style={at(67, 214, 617, 443)} data-reveal="zoom">
-          <Shape w={617} h={443} image="/images/about.webp" alt="Radiant skin in warm light" points={[[0, 0], [452, 0], [452, 45], [617, 45], [617, 443], [164, 443], [164, 399], [0, 399]]} />
+          <Shape w={617} h={443} image="/images/dropper.webp" alt="avéya serum and dropper on slate" points={[[0, 0], [452, 0], [452, 45], [617, 45], [617, 443], [164, 443], [164, 399], [0, 399]]} />
         </div>
         <div className="about-copy place" style={{ ...at(774, 149, 478), ...delay(160) }} data-reveal>
-          <p>At Glamorify, we are dedicated to curating the finest in luxury beauty, fashion, and lifestyle products. With an eye for quality, sophistication, and innovation, we aim to bring you exclusive collections that embody timeless elegance and empower you to express your best self.</p>
-          <p>Our mission is simple: to provide an exceptional shopping experience that reflects the highest standards of luxury. We believe that true beauty lies not just in the products we offer but in the experience we create for our customers. From seamless navigation on our site to impeccable customer service, every step of your journey with us is designed with your satisfaction in mind.</p>
-          <p>We are proud to offer a carefully curated selection of products that speak to those who appreciate the finer things in life. At Glamorify, luxury is more than just a label—it’s a lifestyle, an experience, and a celebration of elegance in every detail.</p>
+          <p>avéya is a skincare brand born by the sea. Our collection brings together natural, botanical products for your everyday routine.</p>
+          <p>Start with the Botanical Cleanser, a gentle foaming daily wash with green tea and botanical extracts. Follow with the Skin Scrub Serum when your skin needs exfoliating.</p>
+          <p>Complete your routine with our Natural Deodorant and Natural Body Mist.</p>
           <button className="know-more" onClick={() => info('Our philosophy')}><Arrow /> Know More</button>
         </div>
       </section>
@@ -182,7 +185,7 @@ export default function App() {
           <Label n="03" y={55}>COLLECTION</Label>
           <h2 className="title place" style={at(268, 35)} data-reveal>Our products</h2>
           <div className="tabs place" style={{ ...at(775, 46, 484), ...delay(100) }} data-reveal>
-            {tabs.map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
+            {tabs.filter((t) => t !== 'Best Seller' || products.some((p) => p.bestSeller)).map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
           </div>
           <label className="field place" style={{ ...at(269, 127, 282, 44), ...delay(160) }} data-reveal>
             <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -231,23 +234,25 @@ export default function App() {
             {current ? <><Stars /><h3>{current.title}</h3><p>{current.body}</p></> : <p>No reviews yet.</p>}
           </div>
         </blockquote>
+        {reviews.length > 1 && <>
         <button className="next place" style={{ ...at(560, 501, 114, 55), ...delay(180) }} onClick={() => setReview((review + 1) % (reviews.length || 1))} data-reveal>Next <Arrow /></button>
         <button className="prev place" style={{ ...at(466, 556, 135, 55), ...delay(240) }} onClick={() => setReview((review + (reviews.length || 1) - 1) % (reviews.length || 1))} data-reveal><span className="arrow outline"><ChevronLeft /></span> Previous</button>
+        </>}
         <div className="review-photo place" style={at(775, 58, 484, 553)} data-reveal="zoom">
-          <Shape w={484} h={553} image="/images/review.webp" alt="Sunlit portrait" points={[[0, 0], [356, 0], [356, 62], [484, 62], [484, 553], [127, 553], [127, 491], [0, 491]]} />
+          <Shape w={484} h={553} image="/images/body-mist.webp" alt="avéya body mist bottles" points={[[0, 0], [356, 0], [356, 62], [484, 62], [484, 553], [127, 553], [127, 491], [0, 491]]} />
         </div>
-        <span className="name place" style={{ ...at(738, 567, 139, 44), ...delay(220) }} data-reveal>{current?.name}</span>
+        {current && <span className="name place" style={{ ...at(738, 567, 139, 44), ...delay(220) }} data-reveal>{current.name}</span>}
       </section>
 
       <section className="closing">
         <div className="place" style={at(67, 60, 584, 440)} data-reveal="zoom">
-          <Shape w={584} h={440} image="/images/closing.webp" alt="Skincare ritual" points={[[0, 0], [428, 0], [428, 44], [584, 44], [584, 440], [156, 440], [156, 396], [0, 396]]} />
+          <Shape w={584} h={440} image="/images/cartons.webp" alt="avéya cartons on slate" points={[[0, 0], [428, 0], [428, 44], [584, 44], [584, 440], [156, 440], [156, 396], [0, 396]]} />
         </div>
         <div className="save place" style={{ ...at(674, 60, 585, 440), ...delay(160) }} data-reveal>
           <Shape w={585} h={440} fill="#f7f7f7" radius={36} points={[[0, 44], [157, 44], [157, 0], [446, 0], [446, 129], [585, 129], [585, 440], [157, 440], [157, 396], [0, 396]]} />
-          <h2>SAVE 25%</h2>
-          <h3>ON YOUR FIRST PURCHASE!</h3>
-          <p>For a limited time only, enjoy 25% off your first order when you shop with Glamorify. Experience the luxury of skincare crafted with the finest ingredients at a fraction of the price. Simply use the code WELCOME25 at checkout and treat your skin to something special.</p>
+          <h2>MEET AVÉYA</h2>
+          <h3>A BRAND BORN BY THE SEA</h3>
+          <p>Botanical cleansing, exfoliating and everyday body care. Browse the collection and build a routine that feels like your own.</p>
           <button onClick={shop}>Visit The Shop <Arrow /></button>
         </div>
       </section>
@@ -267,7 +272,7 @@ export default function App() {
           {[...nav, ['Offer', 'home'] as const].map(([l, id]) => <a key={l} href={`#${id}`}>{l}</a>)}
         </div>
         <div className="signup place" style={{ ...at(876, 58, 383), ...delay(140) }} data-reveal>
-          <p className="wordmark"><i />GLAMORIFY</p>
+          <p className="wordmark"><img src="/images/logo.png" alt="avéya skincare" /></p>
           <p>Subscribe to our newsletter</p>
           <form onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; addSubscriber(String(new FormData(form).get('email'))); form.reset(); info('Newsletter'); }}>
             <input name="email" type="email" required aria-label="Email" placeholder="Enter mail" />
@@ -277,7 +282,7 @@ export default function App() {
             {([['Facebook', <Facebook />], ['X', '𝕏'], ['Instagram', <Instagram />], ['LinkedIn', <Linkedin />]] as const).map(([l, icon]) => <button key={l} aria-label={l} onClick={() => info(l)}>{icon}</button>)}
           </div>
         </div>
-        <p className="legal place" style={at(67, 375, 1192)}>© 2026 Glamorify · Design by Uix Shuvo</p>
+        <p className="legal place" style={at(67, 375, 1192)}>© 2026 avéya · Design by Uix Shuvo</p>
       </footer>
 
       <dialog ref={dialog} className={panel?.kind === 'cart' || panel?.kind === 'favourites' ? 'drawer' : ''} onClose={() => setPanel(null)}>
@@ -318,6 +323,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
   return (
     <main className="product-page">
       <header className="topbar">
+        <a className="brand-logo" href="#home"><img src="/images/logo.png" alt="avéya home" /></a>
         <nav aria-label="Main">{nav.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
         {actions}
       </header>
@@ -325,7 +331,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
       <div className="detail">
         <div className={`stage${p.photo ? ' photo' : ''}`} data-reveal="zoom">
           <Shape w={584} h={640} fill="#f7f7f5" radius={36} points={[[0, 0], [428, 0], [428, 52], [584, 52], [584, 640], [156, 640], [156, 588], [0, 588]]} />
-          <img key={views[view]} src={views[view]!} alt={p.photo ? `${p.brand} ${p.name} carton` : `${p.category} bottle`} />
+          <img key={views[view]} src={views[view]!} alt={p.photo ? `${p.brand} ${p.name}` : `${p.category} bottle`} />
           {views.length > 1 && (
             <div className="thumbs">
               {views.map((src, i) => (
@@ -341,7 +347,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
           <p className="crumbs"><a href="#collection">Collection</a> / {p.category}</p>
           <p className="brand">{p.brand}</p>
           <h1>{p.name}</h1>
-          <p className="rating"><Stars />({p.reviews} review)</p>
+          {p.reviews > 0 && <p className="rating"><Stars />({p.reviews} review)</p>}
           <p className="price">${p.price}</p>
           <p className="intro">{p.intro ?? 'A short description of this product goes here: what it does, who it suits and how it feels on the skin.'}</p>
           <div className="purchase">
@@ -353,7 +359,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
             <button className="add" onClick={() => onAdd(p.id, quantity)}>Add to Cart <Arrow tone="green" /></button>
             <button className="save-heart" aria-pressed={isSaved} aria-label="Save to favourites" onClick={() => onSave(p.id)}><Heart /></button>
           </div>
-          {[['Description', p.intro ?? 'Add the full product description here.'], ['How to use', 'Add application steps and how often to use it.'], ['Ingredients', 'Add the full ingredient list from the packaging.'], ['Shipping', 'Free shipping on $500. Add delivery times and returns here.']].map(([title, text], i) => (
+          {[['Description', p.intro ?? 'Add the full product description here.'], ['How to use', 'Add application steps and how often to use it.'], ['Ingredients', 'Add the full ingredient list from the packaging.'], ['Shipping', 'Add delivery costs, times and returns here.']].map(([title, text], i) => (
             <details key={title} open={i === 0}><summary>{title}<ChevronDown /></summary><p>{text}</p></details>
           ))}
         </div>
