@@ -289,6 +289,29 @@ button:active:not(:disabled) { scale: .96; }
 .hero-image img { animation: float 6s ease-in-out infinite; }
 @keyframes float { 50% { translate: 0 -1.2rem; } }
 
+/* Add to Cart: the knob slides across and leaves a lime trail */
+.bag-button, .buy .bag-button { --size: 3.1rem; --gap: .3rem; position: relative; overflow: hidden; isolation: isolate; flex: none; width: 13.6rem; height: 3.7rem; border-radius: 10rem; background: var(--ink); color: #fff; }
+.bag-button.add { --size: 4.7rem; --gap: .4rem; flex: 1; height: 5.5rem; }
+.bag-button::before { content: ''; position: absolute; z-index: -1; top: var(--gap); bottom: var(--gap); left: var(--gap); width: var(--size); border-radius: 10rem; background: #a2ce4655; opacity: 0; transition: width .55s cubic-bezier(.65,0,.25,1), opacity .2s; }
+.bag-button.added::before { width: calc(100% - var(--gap) * 2); opacity: 1; }
+.bag-knob { position: absolute; top: var(--gap); left: var(--gap); display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%; background: var(--brand); color: var(--ink); transition: left .55s cubic-bezier(.65,0,.25,1); }
+.bag-knob svg { grid-area: 1 / 1; transition: opacity .2s, scale .3s var(--ease), rotate .3s var(--ease); }
+.bag-knob svg:last-child { opacity: 0; scale: .4; rotate: -45deg; }
+.bag-button.added .bag-knob { left: calc(100% - var(--size) - var(--gap)); }
+.bag-button.added .bag-knob svg:first-child { opacity: 0; scale: .4; transition-delay: .35s; }
+.bag-button.added .bag-knob svg:last-child { opacity: 1; scale: 1; rotate: 0deg; transition-delay: .45s; }
+.bag-label { position: relative; display: block; padding-left: var(--size); white-space: nowrap; transition: padding .55s cubic-bezier(.65,0,.25,1); }
+.bag-button.added .bag-label { padding-left: 0; padding-right: var(--size); animation: label-in .4s var(--ease); }
+.bag-button:not(.added):hover .bag-knob svg:first-child { animation: wiggle .5s var(--ease); }
+.actions b.pop { animation: pop .45s var(--ease); }
+@keyframes label-in { from { opacity: 0; translate: 0 .6rem; } }
+@keyframes wiggle { 35% { rotate: -14deg; } 70% { rotate: 10deg; } }
+@keyframes pop { 45% { scale: 1.6; } }
+@media (max-width: 800px) {
+  .bag-button, .buy .bag-button { --size: 2.7rem; --gap: .25rem; width: 10.8rem; height: 3.3rem; font-size: 1.15rem; }
+  .bag-button.add { --size: 4.7rem; --gap: .4rem; flex-basis: 100%; width: auto; height: 5.5rem; font-size: 1.4rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }

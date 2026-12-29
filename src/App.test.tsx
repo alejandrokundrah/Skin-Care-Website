@@ -53,4 +53,10 @@ describe('admin demo', () => {
   it('neutralises spreadsheet formulas in the export', () => {
     expect(csvCell('=1+1@x.com')).toBe('"\'=1+1@x.com"');
   });
+
+  it('opens the login from #admin too', () => {
+    window.location.hash = '#admin';
+    render(<Root />);
+    expect(screen.getByLabelText('Password')).toBeTruthy();
+  });
 });

@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Facebook, Heart, Instagram, Lea
 import type { Product } from './data';
 import { addSubscriber, useStored } from './store';
 import { Shape } from './Shape';
+import { AddButton } from './AddButton';
 import { useReveal } from './useReveal';
 
 /** Position in mockup units (page width 1325), relative to the section. Ignored on small screens. */
@@ -40,7 +41,7 @@ function ProductCard({ product: p, saved, onSave, onAdd, index = 0 }: { product:
       <p className="brand">{p.brand}</p>
       <h3><a href={`#/product/${p.id}`}>{p.name}</a></h3>
       {p.reviews > 0 && <p className="rating"><Stars />({p.reviews} review)</p>}
-      <div className="buy"><strong>${p.price}</strong><button onClick={onAdd}>Add to Cart</button></div>
+      <div className="buy"><strong>${p.price}</strong><AddButton onAdd={onAdd} /></div>
     </article>
   );
 }
@@ -114,7 +115,7 @@ export default function App() {
 
   const actions = (
     <div className="actions">
-      <button onClick={() => setPanel({ kind: 'cart' })} aria-label={`Cart (${count})`}><ShoppingBag />CART<b>{count}</b></button>
+      <button onClick={() => setPanel({ kind: 'cart' })} aria-label={`Cart (${count})`}><ShoppingBag />CART<b key={count} className={count ? 'pop' : undefined}>{count}</b></button>
       <button onClick={() => setPanel({ kind: 'favourites' })} aria-label={`Favourite (${favourites.length})`}><Heart />FAVOURITE</button>
       <button onClick={() => info('Notifications')}><Bell />NOTIFICATION</button>
       <button onClick={() => info('Profile')}><UserRound />PROFILE</button>
@@ -356,7 +357,7 @@ function ProductPage({ product: p, actions, saved, onSave, onAdd }: PageProps) {
               <output aria-label="Quantity">{quantity}</output>
               <button aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)}>+</button>
             </div>
-            <button className="add" onClick={() => onAdd(p.id, quantity)}>Add to Cart <Arrow tone="green" /></button>
+            <AddButton className="add" onAdd={() => onAdd(p.id, quantity)} />
             <button className="save-heart" aria-pressed={isSaved} aria-label="Save to favourites" onClick={() => onSave(p.id)}><Heart /></button>
           </div>
           {[['Description', p.intro ?? 'Add the full product description here.'], ['How to use', 'Add application steps and how often to use it.'], ['Ingredients', 'Add the full ingredient list from the packaging.'], ['Shipping', 'Add delivery costs, times and returns here.']].map(([title, text], i) => (
