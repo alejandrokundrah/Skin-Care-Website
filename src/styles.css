@@ -1,10 +1,11 @@
 /* 1rem = 10 mockup units. The mockup page is 1325 units wide, so desktop scales as one piece. */
-:root { --ink: #191813; --muted: #77756f; color: var(--ink); background: #fff; }
+:root { --ink: #191813; --muted: #77756f; --ease: cubic-bezier(.22,.61,.36,1); --speed: .3s; color: var(--ink); background: #fff; }
 html { font-size: calc(100vw / 132.5); scroll-behavior: smooth; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Hanken Grotesk Variable', sans-serif; font-size: 1.4rem; line-height: 1.3; }
 button, input, select { font: inherit; color: inherit; background: none; border: 0; }
 button, select { cursor: pointer; }
+button, a { transition: color var(--speed) var(--ease), background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease), transform var(--speed) var(--ease); }
 a { color: inherit; text-decoration: none; }
 img { display: block; }
 svg.lucide { width: 1.6rem; height: 1.6rem; flex: none; }
@@ -154,6 +155,42 @@ details p { padding-bottom: 1.8rem; }
 .related { padding-bottom: 6rem; }
 .related .title { padding: 0 6.6rem 3.5rem; }
 
+/* Interaction polish */
+nav a:hover { color: var(--muted); }
+.actions button:hover, .socials button:hover, .links a:hover, .links button:hover { color: var(--ink); }
+.view-all:hover, .tabs button:not([aria-pressed='true']):hover { background: #efefef; color: var(--ink); }
+.buy button:hover, .solid:hover, .add:hover, .signup form button:hover { background: #2f2e28; }
+.save-heart:hover, .heart:hover, .stepper button:not(:disabled):hover { background: #efefed; }
+.icons button:hover { border-color: #d5d5cf; }
+.field { transition: border-color var(--speed) var(--ease); }
+.field:focus-within { border-color: #cfcfc9; }
+.arrow { transition: transform .35s var(--ease); }
+.cta:hover .arrow, .know-more:hover .arrow, .next:hover .arrow, .offer button:hover .arrow, .benefit button:hover .arrow, .save button:hover .arrow, .add:hover .arrow { transform: translateX(.4rem); }
+.prev:hover .arrow { transform: translateX(-.4rem); }
+.thumbs button:hover { transform: translateY(-.3rem); }
+.thumbs button[aria-pressed='true']:hover { transform: none; }
+.card-photo { overflow: hidden; }
+.open img { transition: transform .6s var(--ease); }
+.card:hover .open img { transform: translateY(-.6rem); }
+.card:hover .card-photo.photo .open img { transform: scale(1.04); }
+summary svg { transition: rotate var(--speed) var(--ease); }
+
+/* Revealed elements come last so they own the transition property */
+[data-reveal] { opacity: 0; transform: translateY(1.8rem); transition: opacity .7s var(--ease) var(--delay, 0ms), transform .7s var(--ease) var(--delay, 0ms), color var(--speed) var(--ease), background-color var(--speed) var(--ease), border-color var(--speed) var(--ease); }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+html.reveal-off [data-reveal] { opacity: 1; transform: none; transition: none; }
+
+dialog[open] { animation: dialog-in .32s var(--ease); }
+dialog[open]::backdrop { animation: backdrop-in .32s var(--ease); }
+dialog.drawer[open] { animation: drawer-in .38s var(--ease); }
+.quote-body { animation: quote-in .45s var(--ease); }
+.stage > img { animation: photo-in .5s var(--ease); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(1rem) scale(.97); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@keyframes quote-in { from { opacity: 0; transform: translateY(.8rem); } }
+@keyframes photo-in { from { opacity: 0; transform: scale(.97); } }
+
 @media (max-width: 800px) {
   html { font-size: 10px; }
   .page { padding: 0 2rem; }
@@ -212,4 +249,8 @@ details p { padding-bottom: 1.8rem; }
   .add { order: 1; flex-basis: 100%; }
   .related .title { padding: 0; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+  [data-reveal] { opacity: 1; transform: none; }
+}
