@@ -7,6 +7,21 @@
     <title>avéya — Natural skincare</title>
   </head>
   <body>
+    <div id="loader" role="status" aria-label="Loading">
+      <img src="/images/logo.png" alt="" />
+      <span></span>
+    </div>
+    <noscript><style>#loader { display: none; }</style></noscript>
+    <style>
+      #loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #fff; transition: opacity .4s, visibility .4s; }
+      #loader.done { opacity: 0; visibility: hidden; }
+      #loader img { width: 180px; animation: loader-pulse 1.4s ease-in-out infinite; }
+      #loader span { width: 140px; height: 3px; border-radius: 3px; overflow: hidden; background: #eaf0df; }
+      #loader span::after { content: ''; display: block; width: 40%; height: 100%; background: #a2ce46; animation: loader-bar 1s ease-in-out infinite; }
+      @keyframes loader-pulse { 50% { opacity: .55; scale: .97; } }
+      @keyframes loader-bar { from { translate: -100% 0; } to { translate: 250% 0; } }
+      @media (prefers-reduced-motion: reduce) { #loader img, #loader span::after { animation: none; } }
+    </style>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

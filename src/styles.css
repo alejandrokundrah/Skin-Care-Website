@@ -257,6 +257,38 @@ dialog.drawer[open] { animation: drawer-in .38s var(--ease); }
   .add { order: 1; flex-basis: 100%; }
   .related .title { padding: 0; }
 }
+/* The hero picture's box spans the menu column; it must not catch the menu's clicks. */
+.hero-photo { pointer-events: none; }
+/* The zooming product photo must stay under the heart and tag. */
+.heart, .tag { z-index: 1; }
+
+/* Menu: slide, underline and number highlight */
+.hero nav a, .topbar nav a { position: relative; width: max-content; }
+.hero nav a i { transition: color var(--speed) var(--ease); }
+.hero nav a { transition: translate var(--speed) var(--ease), color var(--speed) var(--ease); }
+.hero nav a::after, .topbar nav a::after { content: ''; position: absolute; left: 3.5rem; right: 0; bottom: .4rem; height: 2px; background: var(--brand); scale: 0 1; transform-origin: left; transition: scale var(--speed) var(--ease); }
+.topbar nav a::after { left: 0; bottom: 0; }
+.hero nav a:hover, .hero nav a:focus-visible { color: var(--ink); translate: .6rem 0; }
+.hero nav a:hover i { color: var(--brand); }
+.hero nav a:hover::after, .topbar nav a:hover::after, .hero nav a:focus-visible::after { scale: 1 1; }
+
+/* Press feedback */
+button:active:not(:disabled) { scale: .96; }
+
+/* Cards lift on hover (translate, so the scroll reveal keeps transform) */
+.offer[data-reveal], .benefit[data-reveal] { transition: opacity .9s var(--ease-out) var(--delay, 0ms), transform .9s var(--ease-out) var(--delay, 0ms), translate .35s var(--ease), filter .35s var(--ease); }
+.offer img { transition: scale .5s var(--ease); }
+.badge svg { transition: rotate .4s var(--ease), scale .4s var(--ease); }
+@media (hover: hover) {
+  .offer:hover, .benefit:hover { translate: 0 -.8rem; filter: drop-shadow(0 1.4rem 1.8rem #17301b1c); }
+  .offer:hover img { scale: 1.05; }
+  .benefit:hover .badge svg { rotate: -8deg; scale: 1.12; }
+}
+
+/* The hero tube drifts gently */
+.hero-image img { animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { translate: 0 -1.2rem; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
