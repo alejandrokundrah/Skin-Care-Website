@@ -31,6 +31,17 @@ describe('storefront', () => {
     fireEvent.click(document.querySelector('.add')!);
     expect(screen.getByLabelText('Cart (2)')).toBeTruthy();
   });
+
+  it('takes the cart to checkout without pretending to take payment', () => {
+    render(<App />);
+    fireEvent.click(screen.getAllByText('Add to Cart')[0]!);
+    fireEvent.click(screen.getByLabelText('Cart (1)'));
+    expect(screen.getByRole('link', { name: /Checkout/, hidden: true }).getAttribute('href')).toBe('#/checkout');
+    window.location.hash = '#/checkout';
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(screen.getByText('Order summary')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Payment not available yet' }).hasAttribute('disabled')).toBe(true);
+  });
 });
 
 describe('admin demo', () => {
