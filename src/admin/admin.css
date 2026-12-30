@@ -55,3 +55,29 @@
   .login-photo { display: none; }
 }
 .shell nav a[aria-current] svg.lucide { color: var(--brand); }
+
+/* Sign-in: the form rises in, a wrong password shakes, success plays a welcome screen */
+.login form > * { animation: rise .5s var(--ease-out) backwards; }
+.login form > :nth-child(2) { animation-delay: .06s; } .login form > :nth-child(3) { animation-delay: .12s; }
+.login form > :nth-child(4) { animation-delay: .18s; } .login form > :nth-child(n+5) { animation-delay: .24s; }
+.login-photo { animation: rise .8s var(--ease-out) backwards; }
+.login form > .error.shake { animation: shake .4s; }
+.welcome { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #fff; font-size: 24px; animation: welcome-out .45s ease 1.2s forwards; }
+.welcome img { width: 190px; animation: rise .5s var(--ease-out) backwards; }
+.welcome-tick { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--brand); animation: tick .55s cubic-bezier(.3,1.6,.5,1) .25s backwards; }
+.admin .welcome-tick svg.lucide { width: 34px; height: 34px; stroke-width: 2.5; }
+.welcome p { animation: rise .5s var(--ease-out) .4s backwards; }
+/* Dashboard pieces arrive one after another once the welcome screen clears */
+.entering aside { animation: slide-in .5s var(--ease-out) 1.25s backwards; }
+.entering main > *, .entering .stat { animation: rise .55s var(--ease-out) 1.3s backwards; }
+.entering main > :nth-child(3) .stat:nth-child(2) { animation-delay: 1.38s; }
+.entering .stat:nth-child(3) { animation-delay: 1.46s; } .entering .stat:nth-child(4) { animation-delay: 1.54s; }
+.entering main > :nth-child(n+4) { animation-delay: 1.55s; }
+.entering .chart i { transform-origin: bottom; animation: grow .7s var(--ease-out) 1.75s backwards; }
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes slide-in { from { opacity: 0; translate: -24px 0; } }
+@keyframes grow { from { scale: 1 0; } }
+@keyframes tick { from { opacity: 0; scale: .2; } }
+@keyframes shake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+@keyframes welcome-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .admin *, .admin { animation-delay: 0s !important; } .welcome { display: none; } }
