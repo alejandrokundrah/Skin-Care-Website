@@ -59,6 +59,8 @@ const Label = ({ n, children, y }: { n: string; children: ReactNode; y: number }
   <p className="label place" style={at(67, y)}><i>{n}</i>{children}</p>
 );
 
+const onCheckout = () => window.location.hash === '#/checkout';
+
 type Panel = { kind: 'cart' | 'favourites' } | { kind: 'info'; title: string } | null;
 
 export default function App() {
@@ -76,21 +78,22 @@ export default function App() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [openId, setOpenId] = useState(productId);
   const product = products.find((p) => p.id === openId);
+  const [checkout, setCheckout] = useState(onCheckout);
   const wasProduct = useRef(false);
   useReveal();
 
   useEffect(() => {
-    const sync = () => setOpenId(productId());
+    const sync = () => { setOpenId(productId()); setCheckout(onCheckout()); setPanel(null); };
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
 
   // A new page starts at the top; section links need a scroll once the home page is back.
   useEffect(() => {
-    if (product) window.scrollTo?.({ top: 0, behavior: 'instant' });
+    if (product || checkout) window.scrollTo?.({ top: 0, behavior: 'instant' });
     else if (wasProduct.current) document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.({ behavior: 'instant' });
-    wasProduct.current = !!product;
-  }, [product]);
+    wasProduct.current = !!product || checkout;
+  }, [product, checkout]);
 
   useEffect(() => {
     const d = dialog.current;
@@ -124,7 +127,9 @@ export default function App() {
 
   return (
     <div className="page">
-      {product ? (
+      {checkout ? (
+        <CheckoutPage actions={actions} products={products} cart={cart} total={total} onAdd={add} />
+      ) : product ? (
         <ProductPage key={product.id} product={product} actions={actions} saved={favourites} onSave={toggle} onAdd={add} />
       ) : (
       <>
@@ -303,11 +308,56 @@ export default function App() {
                 </div>
               </div>
             ))}
-            {panel.kind === 'cart' && count > 0 && <p className="total">Subtotal <strong>${total}</strong><br /><small>Preview store: checkout isn’t available yet.</small></p>}
+            {panel.kind === 'cart' && count > 0 && <p className="total">Subtotal <strong>${total}</strong></p>}
+            {panel.kind === 'cart' && count > 0 && <a className="checkout-link" href="#/checkout" onClick={() => setPanel(null)}>Checkout <Arrow tone="green" /></a>}
           </>
         )}
       </dialog>
     </div>
+  );
+}
+
+type CheckoutProps = { actions: ReactNode; products: Product[]; cart: Record<number, number>; total: number; onAdd: (id: number, n?: number) => void };
+
+/** Order review only: no payment provider is connected, so nothing is collected or ordered here. */
+function CheckoutPage({ actions, products, cart, total, onAdd }: CheckoutProps) {
+  const items = products.filter((p) => cart[p.id]);
+
+  return (
+    <main className="product-page checkout">
+      <header className="topbar">
+        <a className="brand-logo" href="#home"><img src="/images/logo.png" alt="avéya home" /></a>
+        <nav aria-label="Main">{nav.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+        {actions}
+      </header>
+
+      <h1>Checkout</h1>
+      {!items.length ? (
+        <p>Your cart is empty. <a href="#collection">Browse the collection</a></p>
+      ) : (
+        <div className="checkout-grid">
+          <section aria-label="Your items">
+            {items.map((p) => (
+              <div className="row" key={p.id}>
+                <img src={p.image} alt="" />
+                <div>
+                  <strong>{p.name}</strong><p>{p.category} · ${p.price}</p>
+                  <p className="qty"><button aria-label={`Decrease ${p.name}`} onClick={() => onAdd(p.id, -1)}>−</button>{cart[p.id]}<button aria-label={`Increase ${p.name}`} onClick={() => onAdd(p.id)}>+</button></p>
+                </div>
+                <strong className="line-total">${p.price * cart[p.id]!}</strong>
+              </div>
+            ))}
+          </section>
+          <aside className="summary">
+            <h2>Order summary</h2>
+            <p className="total">Subtotal <strong>${total}</strong></p>
+            <p>Shipping and taxes are not included.</p>
+            <button className="pay" disabled>Payment not available yet</button>
+            <p role="status">Online payment isn’t open yet. No order has been placed and you have not been charged.</p>
+          </aside>
+        </div>
+      )}
+    </main>
   );
 }
 
